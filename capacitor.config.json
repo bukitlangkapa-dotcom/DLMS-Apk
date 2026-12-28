@@ -1,0 +1,8 @@
+{
+  "appId": "com.bukitlangkapa.dlms",
+  "appName": "DLMS PRO",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
