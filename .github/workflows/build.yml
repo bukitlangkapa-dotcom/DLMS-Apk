@@ -8,12 +8,20 @@ jobs:
       - uses: actions/setup-java@v4
         with: { java-version: 21, distribution: temurin }
       - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: 8.7 }
       - name: Gawe Project Native
         run: |
-          rm -rf app index.html www android
+          rm -rf app index.html www android build.gradle settings.gradle
           mkdir -p app/src/main/java/com/bukitlangkapa/dlms
-          echo "rootProject.name='DLMS'" > settings.gradle
-          echo "include ':app'" >> settings.gradle
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name='DLMS'
+          include ':app'
+          EOF
+          cat > build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' apply false }
+          EOF
           cat > app/build.gradle <<'EOF'
           plugins { id 'com.android.application' }
           android {
