@@ -11,6 +11,7 @@ jobs:
         with: { java-version: 17, distribution: temurin }
       - run: npm install @capacitor/core @capacitor/cli @capacitor/android
       - run: mkdir -p www && cp index.html www/index.html
+      - run: npx cap init "DLMS PRO" com.bukitlangkapa.dlms --web-dir=www
       - run: npx cap add android
       - run: npx cap sync android
       - run: cd android && ./gradlew assembleDebug
