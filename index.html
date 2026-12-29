@@ -9,3 +9,8 @@ jobs:
         with: { java-version: 21, distribution: temurin }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: 8.7 }
+      - name: Gawe Project
+        run: |
+          mkdir -p app/src/main/java/com/bukitlangkapa/dlms app/src/main/assets
+          cp index.html app/src/main/assets/index.html
+          echo "android.useAndroidX=true" > gradle.properties
