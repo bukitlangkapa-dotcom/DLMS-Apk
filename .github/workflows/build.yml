@@ -11,8 +11,10 @@ jobs:
         with: { gradle-version: 8.7 }
       - name: Gawe Project Native
         run: |
-          rm -rf app index.html www android build.gradle settings.gradle
+          rm -rf app index.html www android build.gradle settings.gradle gradle.properties
           mkdir -p app/src/main/java/com/bukitlangkapa/dlms
+          echo "android.useAndroidX=true" > gradle.properties
+          echo "android.nonTransitiveRClass=true" >> gradle.properties
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
@@ -74,8 +76,6 @@ jobs:
           EOF
       - name: Install SDK 34
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls $ANDROID_HOME/cmdline-tools/ || true
           echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
