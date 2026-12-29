@@ -13,8 +13,9 @@ jobs:
         run: |
           rm -rf app index.html www android build.gradle settings.gradle gradle.properties
           mkdir -p app/src/main/java/com/bukitlangkapa/dlms
-          echo "android.useAndroidX=true" > gradle.properties
-          echo "android.nonTransitiveRClass=true" >> gradle.properties
+          cat > gradle.properties <<'EOF'
+          android.useAndroidX=true
+          EOF
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
@@ -32,13 +33,12 @@ jobs:
             defaultConfig { applicationId 'com.bukitlangkapa.dlms'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
           }
-          dependencies { implementation 'androidx.appcompat:appcompat:1.6.1' }
           EOF
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-            <application android:label="DLMS PRO" android:theme="@android:style/Theme.Material.NoActionBar">
+            <application android:label="DLMS PRO" android:theme="@android:style/Theme.Material.Light.NoActionBar">
               <activity android:name=".MainActivity" android:exported="true">
                 <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
               </activity>
@@ -47,8 +47,8 @@ jobs:
           EOF
           cat > app/src/main/java/com/bukitlangkapa/dlms/MainActivity.java <<'EOF'
           package com.bukitlangkapa.dlms;
-          import android.os.Bundle; import android.media.audiofx.Equalizer; import android.media.audiofx.BassBoost; import android.widget.*; import androidx.appcompat.app.AppCompatActivity;
-          public class MainActivity extends AppCompatActivity {
+          import android.app.Activity; import android.os.Bundle; import android.media.audiofx.Equalizer; import android.media.audiofx.BassBoost; import android.widget.*;
+          public class MainActivity extends Activity {
             Equalizer eq; BassBoost bass;
             @Override protected void onCreate(Bundle b){
               super.onCreate(b);
@@ -57,26 +57,4 @@ jobs:
               try{
                 eq = new Equalizer(0, 0); eq.setEnabled(true);
                 bass = new BassBoost(0, 0); bass.setEnabled(true);
-                for(short i=0;i<eq.getNumberOfBands();i++){
-                  TextView lt = new TextView(this); lt.setText("Band "+(i+1)+" - "+(eq.getCenterFreq(i)/1000)+" Hz"); lay.addView(lt);
-                  SeekBar sb = new SeekBar(this); sb.setMax(eq.getBandLevelRange()[1]-eq.getBandLevelRange()[0]); sb.setProgress(-eq.getBandLevelRange()[0]); final short band=i; final short min=eq.getBandLevelRange()[0];
-                  sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){ public void onProgressChanged(SeekBar s,int p,boolean u){ eq.setBandLevel(band,(short)(min+p)); } public void onStartTrackingTouch(SeekBar s){} public void onStopTrackingTouch(SeekBar s){} });
-                  lay.addView(sb);
-                }
-                TextView lb = new TextView(this); lb.setText("SUB / BASS BOOST"); lay.addView(lb);
-                SeekBar sbB = new SeekBar(this); sbB.setMax(1000); sbB.setProgress(500);
-                sbB.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){ public void onProgressChanged(SeekBar s,int p,boolean u){ bass.setStrength((short)p); } public void onStartTrackingTouch(SeekBar s){} public void onStopTrackingTouch(SeekBar s){} });
-                lay.addView(sbB);
-                TextView info = new TextView(this); info.setText("\nCARA PAKAI:\n1. DLMS dibuka ae\n2. Buka YouTube / TikTok / Berkas\n3. Play lagu\n4. Balik DLMS, geser EQ"); lay.addView(info);
-              }catch(Exception e){ TextView er=new TextView(this); er.setText("HP tidak support: "+e.getMessage()); lay.addView(er); }
-              ScrollView sc = new ScrollView(this); sc.addView(lay); setContentView(sc);
-            }
-            @Override protected void onDestroy(){ if(eq!=null) eq.release(); if(bass!=null) bass.release(); super.onDestroy(); }
-          }
-          EOF
-      - name: Install SDK 34
-        run: |
-          echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
-      - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with: { name: DLMS-GLOBAL-EQ, path: app/build/outputs/apk/debug/app-debug.apk }
+                for(short
