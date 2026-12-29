@@ -14,3 +14,8 @@ jobs:
           mkdir -p app/src/main/java/com/bukitlangkapa/dlms app/src/main/assets
           cp index.html app/src/main/assets/index.html
           echo "android.useAndroidX=true" > gradle.properties
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          rootProject.name='DLMS'
+          include ':app'
+          EOF
