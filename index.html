@@ -22,3 +22,11 @@ jobs:
           cat > build.gradle <<'EOF'
           plugins { id 'com.android.application' version '8.5.2' apply false }
           EOF
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+            namespace 'com.bukitlangkapa.dlms'
+            compileSdk 34
+            defaultConfig { applicationId 'com.bukitlangkapa.dlms'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+          }
+          EOF
